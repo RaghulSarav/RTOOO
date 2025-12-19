@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTO Management System</title>
+    <meta name="description"
+        content="Comprehensive Regional Transport Office Management System with role-based access for Drivers, Clerks, Inspectors, and Superintendents">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Theme Toggle Button -->
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>RTOS</h1>
+                    <p>Regional Transport Office Portal</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="role-select">Select Role</label>
+                        <select id="role-select" required>
+                            <option value="">Choose your role...</option>
+                            <option value="driver">Driver</option>
+                            <option value="clerk">Clerk</option>
+                            <option value="inspector">Inspector</option>
+                            <option value="superintendent">Superintendent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">License Number</label>
+                        <input type="text" id="username" placeholder="Enter license number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <a href="#" id="reset-password-link" class="reset-password-link">Reset Password</a>
+                    <div id="login-error" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clerk Dashboard -->
+    <div id="clerk-dashboard" class="page dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>RTO System - Clerk</h2>
+            </div>
+            <div class="navbar-user">
+                <span id="clerk-user-name"></span>
+                <button id="clerk-logout" class="btn btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👤</div>
+                    <div class="stat-info">
+                        <h3 id="clerk-total-drivers">0</h3>
+                        <p>Total Drivers</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-info">
+                        <h3 id="clerk-total-vehicles">0</h3>
+                        <p>Total Vehicles</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3 id="clerk-pending-registrations">0</h3>
+                        <p>Pending Registrations</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-cards">
+                <div class="action-card" id="register-driver-card">
+                    <h3>Register New Driver</h3>
+                    <p>Add a new driver to the system</p>
+                    <button class="btn btn-primary">Register Driver</button>
+                </div>
+                <div class="action-card" id="register-vehicle-card">
+                    <h3>Register New Vehicle</h3>
+                    <p>Register a vehicle under existing driver</p>
+                    <button class="btn btn-primary">Register Vehicle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inspector Dashboard -->
+    <div id="inspector-dashboard" class="page dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>RTO System - Inspector</h2>
+            </div>
+            <div class="navbar-user">
+                <span id="inspector-user-name"></span>
+                <button id="inspector-logout" class="btn btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="inspector-total-violations">0</h3>
+                        <p>Total Violations</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-info">
+                        <h3 id="inspector-expired-licenses">0</h3>
+                        <p>Expired Licenses</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3 id="inspector-unpaid-tax">0</h3>
+                        <p>Unpaid Tax Vehicles</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3 id="inspector-compliance-rate">0%</h3>
+                        <p>Compliance Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-cards">
+                <div class="action-card" id="record-violation-card">
+                    <h3>Record Violation</h3>
+                    <p>Record a traffic violation</p>
+                    <button class="btn btn-primary">Record Violation</button>
+                </div>
+                <div class="action-card" id="view-driver-card">
+                    <h3>View Driver Details</h3>
+                    <p>Search and view driver information</p>
+                    <button class="btn btn-primary">View Driver</button>
+                </div>
+                <div class="action-card" id="view-vehicle-card">
+                    <h3>View Vehicle Details</h3>
+                    <p>Check vehicle compliance status</p>
+                    <button class="btn btn-primary">View Vehicle</button>
+                </div>
+                <div class="action-card" id="expired-licenses-card">
+                    <h3>Expired Licenses</h3>
+                    <p>View all expired licenses</p>
+                    <button class="btn btn-primary">View List</button>
+                </div>
+                <div class="action-card" id="unpaid-tax-card">
+                    <h3>Unpaid Tax Vehicles</h3>
+                    <p>View non-compliant vehicles</p>
+                    <button class="btn btn-primary">View List</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Dashboard -->
+    <div id="driver-dashboard" class="page dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>RTO System - Driver Portal</h2>
+            </div>
+            <div class="navbar-user">
+                <span id="driver-user-name"></span>
+                <button id="driver-logout" class="btn btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-info">
+                        <h3 id="driver-total-vehicles">0</h3>
+                        <p>My Vehicles</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="driver-active-violations">0</h3>
+                        <p>Active Violations</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3 id="driver-unpaid-fines">₹0</h3>
+                        <p>Unpaid Fines</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>My Violations</h3>
+                <div id="driver-violations-list"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>My Vehicles</h3>
+                <div id="driver-vehicles-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Superintendent Dashboard -->
+    <div id="superintendent-dashboard" class="page dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>RTO System - Superintendent</h2>
+            </div>
+            <div class="navbar-user">
+                <span id="superintendent-user-name"></span>
+                <button id="superintendent-logout" class="btn btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info">
+                        <h3 id="super-total-revenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <h3 id="super-monthly-revenue">₹0</h3>
+                        <p>Monthly Revenue</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="super-total-violations">0</h3>
+                        <p>Total Violations</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3 id="super-compliance-rate">0%</h3>
+                        <p>System Compliance</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-cards">
+                <div class="action-card" id="super-view-driver-card">
+                    <h3>View Driver Details</h3>
+                    <p>Full access to driver information</p>
+                    <button class="btn btn-primary">View Driver</button>
+                </div>
+                <div class="action-card" id="super-view-vehicle-card">
+                    <h3>View Vehicle Details</h3>
+                    <p>Complete vehicle compliance data</p>
+                    <button class="btn btn-primary">View Vehicle</button>
+                </div>
+                <div class="action-card" id="generate-report-card">
+                    <h3>Monthly Report</h3>
+                    <p>Generate violation reports</p>
+                    <button class="btn btn-primary">Generate Report</button>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>System Analytics</h3>
+                <div id="super-analytics"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Register Driver Modal -->
+    <div id="register-driver-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register New Driver</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="register-driver-form">
+                <div class="form-group">
+                    <label for="driver-name">Full Name</label>
+                    <input type="text" id="driver-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="driver-dob">Date of Birth</label>
+                    <input type="date" id="driver-dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="driver-license">License Number</label>
+                    <input type="text" id="driver-license" placeholder="e.g., DL1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="driver-license-issue">License Issue Date</label>
+                    <input type="date" id="driver-license-issue" required>
+                </div>
+                <div class="form-group">
+                    <label for="driver-license-expiry">License Expiry Date</label>
+                    <input type="date" id="driver-license-expiry" required>
+                </div>
+                <div class="form-group">
+                    <label for="driver-address">Address</label>
+                    <textarea id="driver-address" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="driver-phone">Phone Number</label>
+                    <input type="tel" id="driver-phone" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Register Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Vehicle Modal -->
+    <div id="register-vehicle-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register New Vehicle</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="register-vehicle-form">
+                <div class="form-group">
+                    <label for="vehicle-owner-license">Owner License Number</label>
+                    <input type="text" id="vehicle-owner-license" placeholder="e.g., DL1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-reg-number">Registration Number</label>
+                    <input type="text" id="vehicle-reg-number" placeholder="e.g., KA-01-AB-1234" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-make">Make</label>
+                    <input type="text" id="vehicle-make" placeholder="e.g., Maruti Suzuki" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-model">Model</label>
+                    <input type="text" id="vehicle-model" placeholder="e.g., Swift" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-year">Year</label>
+                    <input type="number" id="vehicle-year" min="1900" max="2025" required>
+                </div>
+                <div class="form-group">
+                    <label for="vehicle-type">Vehicle Type</label>
+                    <select id="vehicle-type" required>
+                        <option value="private">Private</option>
+                        <option value="commercial">Commercial</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Register Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Record Violation Modal -->
+    <div id="record-violation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Record Traffic Violation</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="record-violation-form">
+                <div class="form-group">
+                    <label for="violation-driver-license">Driver License Number</label>
+                    <input type="text" id="violation-driver-license" required>
+                </div>
+                <div class="form-group">
+                    <label for="violation-vehicle-reg">Vehicle Registration Number</label>
+                    <input type="text" id="violation-vehicle-reg" required>
+                </div>
+                <div class="form-group">
+                    <label for="violation-type">Violation Type</label>
+                    <select id="violation-type" required>
+                        <option value="">Select violation type...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="violation-date">Violation Date</label>
+                    <input type="date" id="violation-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="violation-location">Location</label>
+                    <input type="text" id="violation-location" required>
+                </div>
+                <div class="form-group">
+                    <label for="violation-notes">Notes</label>
+                    <textarea id="violation-notes" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Record Violation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Driver Modal -->
+    <div id="view-driver-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Driver Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="search-section">
+                <input type="text" id="search-driver-license" placeholder="Enter license number to search">
+                <button id="search-driver-btn" class="btn btn-primary">Search</button>
+            </div>
+            <div id="driver-details-content"></div>
+        </div>
+    </div>
+
+    <!-- View Vehicle Modal -->
+    <div id="view-vehicle-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Vehicle Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="search-section">
+                <input type="text" id="search-vehicle-reg" placeholder="Enter registration number to search">
+                <button id="search-vehicle-btn" class="btn btn-primary">Search</button>
+            </div>
+            <div id="vehicle-details-content"></div>
+        </div>
+    </div>
+
+    <!-- Expired Licenses Modal -->
+    <div id="expired-licenses-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Expired Licenses</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="expired-licenses-content"></div>
+        </div>
+    </div>
+
+    <!-- Unpaid Tax Modal -->
+    <div id="unpaid-tax-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Vehicles with Unpaid Tax</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="unpaid-tax-content"></div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="reset-password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Reset Password</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="reset-password-form">
+                <div class="form-group">
+                    <label for="reset-role-select">Select Role</label>
+                    <select id="reset-role-select" required>
+                        <option value="">Choose your role...</option>
+                        <option value="driver">Driver</option>
+                        <option value="clerk">Clerk</option>
+                        <option value="inspector">Inspector</option>
+                        <option value="superintendent">Superintendent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reset-license">License Number</label>
+                    <input type="text" id="reset-license" placeholder="Enter your license number" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset-dob">Date of Birth</label>
+                    <input type="date" id="reset-dob" placeholder="Verify your date of birth" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset-new-password">New Password</label>
+                    <input type="password" id="reset-new-password" placeholder="Enter new password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset-confirm-password">Confirm Password</label>
+                    <input type="password" id="reset-confirm-password" placeholder="Confirm new password" required>
+                </div>
+                <div id="reset-error" class="error-message"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="utils.js"></script>
+    <script src="validators.js"></script>
+    <script src="seed-data.js"></script>
+    <script src="app.js"></script>
+    <script src="clerk.js"></script>
+    <script src="inspector.js"></script>
+    <script src="driver.js"></script>
+    <script src="superintendent.js"></script>
+</body>
+
+</html>

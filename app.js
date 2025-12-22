@@ -299,6 +299,25 @@ function saveViolations(violations) {
     localStorage.setItem('violations', JSON.stringify(violations));
 }
 
+function getAllNotifications() {
+    return JSON.parse(localStorage.getItem('notifications') || '[]');
+}
+
+function saveNotifications(notifications) {
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+}
+
+function sendNotification(notification) {
+    const notifications = getAllNotifications();
+    notifications.push({
+        id: generateId(),
+        date: getCurrentDate(),
+        read: false,
+        ...notification
+    });
+    saveNotifications(notifications);
+}
+
 // Get driver by license
 function getDriverByLicense(licenseNumber) {
     const drivers = getAllDrivers();

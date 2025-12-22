@@ -462,7 +462,7 @@ function showExpiredLicenses() {
                 <td>${formatDate(driver.licenseExpiry)}</td>
                 <td>${daysExpired} days ${requiresLegalAction ? '<span class="badge badge-danger">Legal Action Required</span>' : ''}</td>
                 <td>${vehicles.length}</td>
-                <td><button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" ${daysExpired > 365 ? 'disabled' : ''}>Send Notice</button></td>
+                <td><button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" ${daysExpired > 365 ? 'disabled' : ''} onclick="sendNotice('${driver.licenseNumber}', '${driver.name}')">Send Notice</button></td>
             </tr>`;
         });
 
@@ -514,7 +514,7 @@ function showUnpaidTaxVehicles() {
                     <td>${formatCurrency(vehicle.taxPaid)}</td>
                     <td>${formatCurrency(lateFee)}</td>
                     <td>${formatCurrency(totalDue)}</td>
-                    <td><button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Send Alert</button></td>
+                    <td><button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="sendAlert('${vehicle.regNumber}', '${vehicle.ownerLicense}')">Send Alert</button></td>
                 </tr>`;
             });
 
@@ -528,3 +528,41 @@ function showUnpaidTaxVehicles() {
 
     contentDiv.innerHTML = html;
 }
+
+// Send Notice to Driver (Expired License)
+window.sendNotice = function (driverLicense, driverName) {
+    if (!confirm(`Send renewal notice to ${driverName}?`)) return;
+
+    sendNotification({
+        type: 'notice',
+        category: 'license_expiry',
+        recipientLicense: driverLicense,
+        title: 'License Renewal Notice',
+        message: 'Your driving license has expired or is expiring soon. Please renew it immediately to avoid penalties.',
+        actionRequired: true
+    });
+
+    showToast(`Notice sent to ${driverName}`, 'success');
+};
+
+// Send Alert to Driver (Unpaid Tax)
+window.sendAlert = function (vehicleReg, ownerLicense) {
+    if (!confirm(`Send tax alert for vehicle ${vehicleReg}?`)) return;
+
+    if (!ownerLicense) {
+        showToast('Cannot send alert: Owner unknown', 'error');
+        return;
+    }
+
+    sendNotification({
+        type: 'alert',
+        category: 'unpaid_tax',
+        recipientLicense: ownerLicense,
+        relatedVehicle: vehicleReg,
+        title: 'Unpaid Road Tax Alert',
+        message: `Road tax for your vehicle ${vehicleReg} is overdue. Please pay immediately to avoid vehicle seizure.`,
+        actionRequired: true
+    });
+
+    showToast(`Alert sent for vehicle ${vehicleReg}`, 'success');
+};

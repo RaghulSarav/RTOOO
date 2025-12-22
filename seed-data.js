@@ -298,6 +298,7 @@ function initializeSeedData() {
     localStorage.setItem('drivers', JSON.stringify(drivers));
     localStorage.setItem('vehicles', JSON.stringify(vehicles));
     localStorage.setItem('violations', JSON.stringify(violations));
+    localStorage.setItem('notifications', JSON.stringify([]));
     localStorage.setItem('archivedLicenses', JSON.stringify([]));
     localStorage.setItem('dataInitialized', 'true');
 

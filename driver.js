@@ -5,6 +5,7 @@
 function initializeDriverDashboard() {
     updateDriverStats();
     loadDriverViolations();
+    loadDriverNotifications();
     loadDriverVehicles();
 }
 
@@ -268,4 +269,60 @@ window.renewRoadTax = function (vehicleId) {
 
     showToast('Road tax renewed successfully!', 'success');
     loadDriverVehicles();
+};
+
+// Load and display driver's notifications
+function loadDriverNotifications() {
+    const listDiv = document.getElementById('driver-notifications-list');
+    const allNotifications = getAllNotifications();
+
+    // Filter for current driver
+    const notifications = allNotifications.filter(n => n.recipientLicense === currentUser.licenseNumber);
+
+    if (notifications.length === 0) {
+        listDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><p>No new notifications</p></div>';
+        return;
+    }
+
+    // Sort by date (most recent first)
+    notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    let html = '';
+
+    notifications.forEach(notification => {
+        const isRead = notification.read;
+        const typeClass = notification.type === 'alert' ? 'danger' : 'warning';
+        const icon = notification.type === 'alert' ? '⚠️' : '📝';
+
+        html += `<div class="notification-item ${isRead ? 'read' : 'unread'}" style="padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.75rem; background: ${isRead ? 'var(--bg-card)' : 'var(--bg-secondary)'}; border-left: 4px solid var(--${typeClass}-color);">
+            <div class="notification-header" style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                <div style="font-weight: 600; font-size: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <span>${icon}</span>
+                    <span>${notification.title}</span>
+                </div>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">${formatDate(notification.date)}</span>
+            </div>
+            <div class="notification-body" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.75rem;">
+                ${notification.message}
+            </div>
+            ${!isRead ? `<div style="text-align: right;">
+                <button class="btn btn-sm" onclick="markNotificationRead('${notification.id}')" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Mark as Read</button>
+            </div>` : ''}
+        </div>`;
+    });
+
+    listDiv.innerHTML = html;
+}
+
+// Mark notification as read
+window.markNotificationRead = function (notificationId) {
+    const notifications = getAllNotifications();
+    const index = notifications.findIndex(n => n.id === notificationId);
+
+    if (index !== -1) {
+        notifications[index].read = true;
+        saveNotifications(notifications);
+        loadDriverNotifications();
+        showToast('Notification marked as read', 'success');
+    }
 };
